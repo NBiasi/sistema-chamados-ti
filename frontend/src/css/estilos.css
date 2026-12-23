@@ -1,0 +1,375 @@
+@import url('https://fonts.googleapis.com/css2?family=Alumni+Sans:ital,wght@0,100..900;1,100..900&family=Bebas+Neue&family=Blinker:wght@100;200;300;400;600;700;800;900&family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Orbitron:wght@400..900&family=Quicksand:wght@300..700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Aldrich&family=Alumni+Sans:ital,wght@0,100..900;1,100..900&family=Bebas+Neue&family=Blinker:wght@100;200;300;400;600;700;800;900&family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Orbitron:wght@400..900&family=Quicksand:wght@300..700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 83px;
+    height: 83px;
+    margin: 0 auto;
+    padding: 2px 4px;
+    border-radius: 10px;
+    /*background: linear-gradient(-45deg, rgb(2 0 36 / 10%) 0%, rgb(9 9 121 / 10%) 35%, rgb(0 212 255 / 10%) 100%);*/
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.logo img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+label {
+    font-family: aldrich;
+    color: #0a516d;
+}
+
+.label-filtro-fila {
+    color: #0a516d;
+}
+
+.btn-primary-action {
+    background-color: #0a516d;
+}
+
+.input-search,
+.select-filter {
+    font-family: bebas neue;
+    color: #018790;
+    text-align: center;
+}
+
+.modal-form {
+    font-family: aldrich;
+    font-weight: 100;
+}
+
+.admin-form .form-group label,
+.form-novo-chamado .form-group label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    text-align: center;
+    font-family: 'Aldrich', sans-serif;
+    color: #0a516d;
+    box-sizing: border-box;
+}
+
+.form-section-title {
+    background: #bacca4;
+    border-radius: 10px;
+    padding: 10px;
+    color: #2b2726;
+}
+
+#modal-titulo {
+    font-family: bebas neue;
+    font-weight: 100;
+    color: #2b2726;
+}
+
+.btn-logout {
+    font-family: blinker;
+    font-weight: 300 !important;
+
+
+}
+
+.btn-logout:hover {
+    background: linear-gradient(-45deg, rgba(227, 11, 11, 1) 0%, rgba(255, 133, 133, 1) 100%);
+    font-family: blinker;
+    font-weight: 300;
+
+}
+
+.badge-sec {
+    letter-spacing: 2px;
+    font-family: Quicksand;
+}
+
+.fila-info-banner {
+    font-family: 'Quicksand';
+}
+
+.dash-admin-header {
+    background: linear-gradient(-135deg, #0a516d 0%, #018790 100%) !important;
+    border-radius: 10px;
+}
+
+.abas-admin-container button {
+    font-family: bebas neue !important;
+    font-weight: 100;
+    letter-spacing: 1px;
+    text-align: center;
+    width: 100%;
+}
+
+.aba-btn-admin.ativa {
+    color: #bacca4 !important;
+    font-family: bebas neue !important;
+    font-weight: 100;
+    letter-spacing: 1px;
+    border: none;
+    background-color: #0a516d !important;
+    border-radius: 10px;
+    margin: 2px;
+}
+
+.aba-btn-admin.ativa:hover {
+    color: #b9ffd8 !important;
+}
+
+.aba-btn-admin:hover {
+    color: #0a516d !important;
+}
+
+.section-header {
+    font-family: 'Aldrich';
+}
+
+h1 {
+    font-family: alumni sans;
+    font-size: 37px;
+    color: #012d72;
+    line-height: 1;
+}
+
+.btn-cancelar {
+    border-radius: 10px;
+    padding: 6px;
+    font-family: 'Bebas Neue';
+    letter-spacing: .5px;
+    font-weight: 100;
+}
+
+.abas-container {
+    border-radius: 10px;
+    margin: 2px;
+
+
+}
+
+
+
+.abas-container button {
+    font-family: aldrich !important;
+}
+
+.pagination-info {
+    font-family: 'Blinker';
+}
+
+.btn-page {
+    font-family: 'Bebas Neue';
+    font-weight: 300;
+}
+
+.dash-tecnico-header {
+    background: linear-gradient(-135deg, #0a516d 0%, #018790 100%) !important;
+    border-radius: 10px;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: repeating-linear-gradient(-45deg, #ffffff40 0px, #e5e5f738 2.5px, #ffffff00 2.5px, transparent 4px), repeating-linear-gradient(45deg, #ffffff1a 0px, #e5e5f754 2.5px, transparent 2.5px, transparent 4px), linear-gradient(#d5d5d500, #d5d5d53d);
+    padding: 16px;
+    font-family: system-ui, -apple-system, sans-serif;
+    border-radius: 11px;
+}
+
+.login-card {
+    padding: 36px 32px;
+    border-radius: 50px;
+    box-shadow: 1px 1px 8px 1px #00000030 inset, -1px -1px 2px 1px #ffffffa6 inset;
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    border: 1px solid #ffffff6b;
+}
+
+.login-header p {
+    margin: 0;
+    color: #0180ea;
+    font-size: 9px;
+    font-family: Blinker;
+    line-height: 0;
+    letter-spacing: 2px;
+}
+
+.input-group {
+    width: 100%;
+    margin-bottom: 0px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    border-radius: 40px;
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 1px 1px 8px 1px #00000030 inset, -1px -1px 2px 1px #ffffffa6 inset;
+    padding: 2px 14px 2px;
+}
+
+.input-group label {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    width: 100%;
+    min-height: 28px;
+    padding: 0 8px;
+    font-weight: 400;
+    font-size: .875rem;
+    color: #334155;
+    font-family: Kanit;
+    text-align: center;
+    line-height: 1.2;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 30px;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.08);
+    font-family: Quicksand;
+    outline: none;
+    text-align: center;
+    letter-spacing: 2px;
+    box-sizing: border-box;
+    color: #1f2937;
+    margin: -20px 0px 0px;
+}
+
+.input-group input::placeholder,
+.input-group select::placeholder {
+    color: #64748b;
+    opacity: 1;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+
+.input-group input:-webkit-autofill,
+.input-group input:-webkit-autofill:hover,
+.input-group input:-webkit-autofill:focus,
+.input-group input:-webkit-autofill:active,
+.input-group select:-webkit-autofill,
+.input-group select:-webkit-autofill:hover,
+.input-group select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1f2937 !important;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    transition: background-color 999999s ease-in-out 0s;
+    caret-color: #1f2937;
+}
+
+.input-group input:autofill,
+.input-group select:autofill {
+    background: transparent !important;
+    color: #1f2937 !important;
+}
+
+.btn-submit {
+    background: radial-gradient(circle, rgb(0 107 194 / 50%) 0%, rgb(0 212 255 / 50%) 100%);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 20px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color .2s;
+    box-shadow: 1px 1px 8px 1px #00000030 inset, -1px -1px 2px 1px #bbf6ffa6 inset;
+    font-family: Rajdhani;
+}
+
+.btn-link {
+    background: red;
+}
+
+.btn-link-recuperar {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: .85rem;
+    font-weight: 400;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'Kanit';
+}
+
+.btn-guest {
+    width: 100%;
+    background: radial-gradient(circle, rgb(0 73 133 / 80%) 0%, rgb(0 66 94 / 80%) 100%);
+    color: #fff;
+    border: 1px solid #96b5ff45;
+    padding: 12px 16px;
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all .2s;
+    /* box-shadow: 0 2px 4px #0000000d; */
+    box-shadow: 1px 1px 8px 1px #00000030 inset, -1px -1px 2px 1px #6c99ffa6 inset;
+    font-family: Rajdhani;
+    letter-spacing: 2px;
+}
+
+.termos {
+    font-family: bebas neue;
+    letter-spacing: 2px;
+}
+
+/* Barra de rolagem geral */
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: #018790;
+    border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: #016b72;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #018790 transparent;
+    }
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+.vite
+npm-debug.log*
+repomix-output.xml
+Dockerfile*
+.dockerignore
+*.lnk
+.env
+.env.*
