@@ -7,6 +7,7 @@ import br.gov.to.prefeitura.colinas.sistema_chamados_ti.dto.response.ChamadoResp
 import br.gov.to.prefeitura.colinas.sistema_chamados_ti.dto.response.FilaChamadoResponseDTO;
 import br.gov.to.prefeitura.colinas.sistema_chamados_ti.entity.Usuario;
 import br.gov.to.prefeitura.colinas.sistema_chamados_ti.service.ChamadoService;
+import br.gov.to.prefeitura.colinas.sistema_chamados_ti.service.NotificacaoPushService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,6 +20,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/chamados")
@@ -26,14 +28,24 @@ public class ChamadoController {
 
     private final ChamadoService chamadoService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final NotificacaoPushService notificacaoPushService;
 
-    public ChamadoController(ChamadoService chamadoService, SimpMessagingTemplate messagingTemplate) {
+    public ChamadoController(ChamadoService chamadoService,
+                             SimpMessagingTemplate messagingTemplate,
+                             NotificacaoPushService notificacaoPushService) {
         this.chamadoService = chamadoService;
         this.messagingTemplate = messagingTemplate;
+        this.notificacaoPushService = notificacaoPushService;
     }
 
     private void notificarMudanca() {
         messagingTemplate.convertAndSend("/topic/chamados", "ATUALIZADO");
+    }
+
+    private void notificarNovoChamadoFila(ChamadoResponseDTO chamado) {
+        Map<String, Object> payload = notificacaoPushService.montarPayloadOperacionalNovoChamado(chamado);
+        messagingTemplate.convertAndSend("/topic/tecnicos/novos-chamados", payload);
+        notificacaoPushService.notificarTecnicosNovoChamado(chamado);
     }
 
     @GetMapping
@@ -87,6 +99,7 @@ public class ChamadoController {
             @RequestBody @Valid ChamadoRequestDTO dto) {
         ChamadoResponseDTO response = chamadoService.abrirChamadoUsuarioLogado(usuarioLogado.getId(), dto);
         notificarMudanca();
+        notificarNovoChamadoFila(response);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -96,6 +109,7 @@ public class ChamadoController {
             @RequestBody @Valid ChamadoRequestDTO dto) {
         ChamadoResponseDTO response = chamadoService.abrirChamadoUsuarioLogado(usuarioId, dto);
         notificarMudanca();
+        notificarNovoChamadoFila(response);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -104,6 +118,7 @@ public class ChamadoController {
             @RequestBody @Valid ChamadoVisitanteRequestDTO dto) {
         ChamadoResponseDTO response = chamadoService.abrirChamadoVisitante(dto);
         notificarMudanca();
+        notificarNovoChamadoFila(response);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

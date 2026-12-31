@@ -1,5 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import api, { listarSecretarias, listarLocaisPorSecretaria, exportarMeusDados, anonimizarMeusDados, buscarHistoricoGlobal, CATEGORIAS_CHAMADO } from '../../services/api';
+import {
+  ativarNotificacoesPush,
+  desativarNotificacoesPush,
+  sincronizarInscricaoPushExistente,
+  destravarAudioAlerta,
+  tocarBipeNovoChamado,
+} from '../../services/pushNotifications';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import './DashboardTecnico.css';
@@ -48,6 +55,18 @@ function DashboardTecnico({ usuario, onLogout }) {
 
   // Toast
   const [msgToast, setMsgToast] = useState({ tipo: '', texto: '' });
+  const toastTimeoutRef = useRef(null);
+
+  // Notificações Web Push + Alertas em tempo real (EXCLUSIVO para perfil TECNICO)
+  const isTecnico = usuario?.role === 'TECNICO';
+  const [alertasAtivos, setAlertasAtivos] = useState(false);
+  const [carregandoAlertas, setCarregandoAlertas] = useState(false);
+  const alertasAtivosRef = useRef(false);
+  const chamadosNotificadosRef = useRef(new Set());
+
+  useEffect(() => {
+    alertasAtivosRef.current = alertasAtivos;
+  }, [alertasAtivos]);
 
   // ID do usuário (comparação robusta)
   const usuarioId = Number(usuario?.id);
@@ -101,6 +120,12 @@ function DashboardTecnico({ usuario, onLogout }) {
 
     api.get('/secretarias').then(res => setSecretariasList(res.data)).catch(console.error);
 
+    if (isTecnico) {
+      sincronizarInscricaoPushExistente()
+        .then(({ ativo }) => setAlertasAtivos(Boolean(ativo)))
+        .catch(() => {});
+    }
+
     const socket = new SockJS('/ws-chamados');
     const stompClient = new Client({
       webSocketFactory: () => socket,
@@ -110,12 +135,42 @@ function DashboardTecnico({ usuario, onLogout }) {
           carregarChamadosAtivos(true);
           carregarHistoricoPaginado(true);
         });
+
+        if (isTecnico) {
+          stompClient.subscribe('/topic/tecnicos/novos-chamados', (message) => {
+            if (!alertasAtivosRef.current) return;
+            try {
+              const dados = JSON.parse(message.body || '{}');
+              if (dados.tipo !== 'NOVO_CHAMADO') return;
+
+              const chave = dados.id ?? dados.protocolo;
+              if (chave != null) {
+                if (chamadosNotificadosRef.current.has(chave)) return;
+                chamadosNotificadosRef.current.add(chave);
+                if (chamadosNotificadosRef.current.size > 100) {
+                  const primeiro = chamadosNotificadosRef.current.values().next().value;
+                  chamadosNotificadosRef.current.delete(primeiro);
+                }
+              }
+
+              const protocolo = dados.protocolo ? `[${dados.protocolo}] ` : '';
+              const prioridade = dados.prioridade ? ` (${dados.prioridade})` : '';
+              mostrarToast('sucesso', `🔔 Novo chamado: ${protocolo}${dados.titulo || 'na fila'}${prioridade}`, 6000);
+              tocarBipeNovoChamado();
+            } catch (err) {
+              console.error('Erro ao processar notificação de novo chamado:', err);
+            }
+          });
+        }
       }
     });
 
     stompClient.activate();
-    return () => stompClient.deactivate();
-  }, []); // Executa apenas no mount
+    return () => {
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+      stompClient.deactivate();
+    };
+  }, [isTecnico]); // Executa no mount (ou mudança de perfil)
 
   // Efeito para recarregar o histórico paginado quando os filtros ou página mudam
   useEffect(() => {
@@ -176,9 +231,47 @@ function DashboardTecnico({ usuario, onLogout }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [modalLgpdAberto, modalConcluir, modalDetalhes, modalCancelar, cancelando]);
 
-  const mostrarToast = (tipo, texto) => {
+  const mostrarToast = (tipo, texto, duracao = 4000) => {
     setMsgToast({ tipo, texto });
-    setTimeout(() => setMsgToast({ tipo: '', texto: '' }), 4000);
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
+    toastTimeoutRef.current = setTimeout(() => setMsgToast({ tipo: '', texto: '' }), duracao);
+  };
+
+  const handleAlternarAlertas = async () => {
+    if (!isTecnico || carregandoAlertas) return;
+
+    setCarregandoAlertas(true);
+    try {
+      if (alertasAtivos) {
+        await desativarNotificacoesPush();
+        setAlertasAtivos(false);
+        mostrarToast('sucesso', 'Alertas de novos chamados desativados neste dispositivo.');
+      } else {
+        destravarAudioAlerta();
+        const resultado = await ativarNotificacoesPush();
+        if (resultado.ok) {
+          setAlertasAtivos(true);
+          mostrarToast('sucesso', resultado.mensagem, 6000);
+        } else {
+          mostrarToast('erro', resultado.mensagem, 7000);
+        }
+      }
+    } finally {
+      setCarregandoAlertas(false);
+    }
+  };
+
+  const handleLogoutManual = async () => {
+    if (isTecnico) {
+      try {
+        await desativarNotificacoesPush();
+      } catch {
+        // Silencioso: nunca bloqueia o encerramento voluntário da sessão
+      }
+    }
+    onLogout();
   };
 
   // ===== AÇÕES =====
@@ -354,15 +447,31 @@ function DashboardTecnico({ usuario, onLogout }) {
             <p>Olá, <strong>{usuario.nome}</strong></p>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="tecnico-header-acoes">
+          {isTecnico && (
+            <button
+              type="button"
+              className={`btn-alertas-push ${alertasAtivos ? 'ativo' : ''}`}
+              onClick={handleAlternarAlertas}
+              disabled={carregandoAlertas}
+              aria-pressed={alertasAtivos}
+              aria-label={alertasAtivos ? 'Desativar alertas de novos chamados' : 'Ativar alertas de novos chamados'}
+            >
+              {carregandoAlertas
+                ? '⏳ Configurando...'
+                : alertasAtivos
+                  ? '🔔 Alertas Ativos'
+                  : '🔕 Ativar Alertas'}
+            </button>
+          )}
           <button
             onClick={() => setModalLgpdAberto(true)}
-            style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', padding: '8px 14px', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', fontSize: '0.85rem' }}
+            className="btn-lgpd-header"
             aria-label="Aceder às configurações de LGPD e Privacidade"
           >
             <i className="fa-solid fa-shield-halved" aria-hidden="true"></i> Meus Dados (LGPD)
           </button>
-          <button className="btn-logout" onClick={onLogout} aria-label="Sair do sistema">
+          <button className="btn-logout" onClick={handleLogoutManual} aria-label="Sair do sistema">
             <i className="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sair
           </button>
         </div>

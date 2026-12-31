@@ -112,6 +112,11 @@ public class SecurityConfig {
                 // ---------- Dashboard gerencial ----------
                 .requestMatchers("/api/dashboard/**").hasRole(ADMIN)
 
+                // ---------- Notificações Web Push (exclusivo TECNICO) ----------
+                .requestMatchers(HttpMethod.GET, "/api/notificacoes/vapid-public-key").hasRole(TECNICO)
+                .requestMatchers(HttpMethod.POST, "/api/notificacoes/inscricoes").hasRole(TECNICO)
+                .requestMatchers(HttpMethod.DELETE, "/api/notificacoes/inscricoes").hasAnyRole(TECNICO, ADMIN, USER)
+
                 // ---------- Demais rotas (ex.: /api/lgpd/**) ----------
                 .anyRequest().authenticated()
             )

@@ -1,9 +1,23 @@
 // src/services/api.js
+import { EVENTO_SESSAO_EXPIRADA, limparSessaoLocal } from '../utils/jwt';
 
 const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
+const ROTAS_PUBLICAS_AUTH = [
+  '/auth/login',
+  '/auth/recuperar-senha',
+  '/auth/visitante',
+  '/usuarios/cadastrar',
+];
+
+function ehRotaPublicaAuth(endpointFormatado) {
+  const caminhoSemQuery = endpointFormatado.split('?')[0];
+  return ROTAS_PUBLICAS_AUTH.some((rota) => caminhoSemQuery === rota);
+}
+
 async function request(endpoint, options = {}) {
-  const isGuestAuthRequest = endpoint === '/auth/visitante' || endpoint === 'auth/visitante';
+  const formattedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const isGuestAuthRequest = formattedEndpoint === '/auth/visitante';
   let token = localStorage.getItem('token');
 
   if (isGuestAuthRequest) {
@@ -21,15 +35,14 @@ async function request(endpoint, options = {}) {
     ...(options.headers || {}),
   };
 
-  const formattedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-
   const response = await fetch(`${API_URL}${formattedEndpoint}`, {
     ...options,
     headers,
   });
 
-  if (response.status === 401) {
-    localStorage.removeItem('token');
+  if (response.status === 401 && !ehRotaPublicaAuth(formattedEndpoint)) {
+    limparSessaoLocal();
+    window.dispatchEvent(new CustomEvent(EVENTO_SESSAO_EXPIRADA));
   }
 
   if (!response.ok) {

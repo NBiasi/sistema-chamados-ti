@@ -53,6 +53,66 @@
   color: #94a3b8;
 }
 
+.tecnico-header-acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.btn-lgpd-header {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-lgpd-header:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-alertas-push {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-alertas-push:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.btn-alertas-push.ativo {
+  background: #0a516d;
+  color: #ffffff;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+.btn-alertas-push.ativo:hover:not(:disabled) {
+  background: #0d6688;
+}
+
+.btn-alertas-push:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .btn-logout {
   background: #ef4444;
   color: white;
@@ -829,6 +889,21 @@
   .tecnico-branding {
     flex-direction: column;
     justify-content: center;
+  }
+
+  .tecnico-header-acoes {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-alertas-push,
+  .btn-lgpd-header,
+  .btn-logout {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.82rem;
+    padding: 8px 12px;
   }
 
   .abas-container {

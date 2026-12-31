@@ -61,6 +61,9 @@ services:
       APP_JWT_SECRET: ${APP_JWT_SECRET:?Defina APP_JWT_SECRET (minimo 32 caracteres) no .env}
       APP_JWT_EXPIRATION_USER: ${APP_JWT_EXPIRATION_USER:-43200000}
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost,http://127.0.0.1}
+      APP_VAPID_PUBLIC_KEY: ${APP_VAPID_PUBLIC_KEY:-}
+      APP_VAPID_PRIVATE_KEY: ${APP_VAPID_PRIVATE_KEY:-}
+      APP_VAPID_SUBJECT: ${APP_VAPID_SUBJECT:-mailto:ti@colinas.to.gov.br}
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError}
     networks:
       - sistema_network

@@ -3,7 +3,7 @@ import api, { recuperarSenha, obterContatoDpo } from '../../services/api';
 import './Login.css';
 import '../../css/estilos.css';
 
-function Login({ onLoginSucesso, onIrParaCadastro, onEntrarSemConta }) {
+function Login({ onLoginSucesso, onIrParaCadastro, onEntrarSemConta, avisoSessao = '', onLimparAvisoSessao }) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -32,6 +32,7 @@ function Login({ onLoginSucesso, onIrParaCadastro, onEntrarSemConta }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErro('');
+    onLimparAvisoSessao?.();
     setCarregando(true);
 
     try {
@@ -53,6 +54,7 @@ function Login({ onLoginSucesso, onIrParaCadastro, onEntrarSemConta }) {
 
   const handleEntrarComoVisitante = async () => {
     setErro('');
+    onLimparAvisoSessao?.();
     setCarregando(true);
     localStorage.removeItem('token');
 
@@ -153,6 +155,11 @@ function Login({ onLoginSucesso, onIrParaCadastro, onEntrarSemConta }) {
         </header>
 
         <div aria-live="polite" aria-atomic="true">
+          {avisoSessao && !erro && (
+            <div className="alert-sessao-expirada" role="status">
+              {avisoSessao}
+            </div>
+          )}
           {erro && <div className="alert-error" role="alert">{erro}</div>}
         </div>
 

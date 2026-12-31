@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Login from './pages/Login/Login';
 import Cadastro from './pages/Cadastro/Cadastro';
 import DashboardUsuario from './pages/DashboardUsuario/DashboardUsuario';
@@ -6,11 +6,20 @@ import DashboardVisitante from './pages/DashboardVisitante/DashboardVisitante';
 import DashboardTecnico from './pages/DashboardTecnico/DashboardTecnico';
 import DashboardAdmin from './pages/DashboardAdmin/DashboardAdmin';
 import { verificarAceiteLgpd, aceitarTermosLgpd } from './services/api';
+import { useAutoUpdate } from './hooks/useAutoUpdate';
+import { EVENTO_SESSAO_EXPIRADA, tokenJwtExpirado, limparSessaoLocal } from './utils/jwt';
+
+const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Faça login novamente para continuar.';
+const INTERVALO_VERIFICACAO_JWT_MS = 30 * 1000;
 
 function App() {
+  useAutoUpdate({ recarregarAutomaticamente: true });
+
   const [telaAtual, setTelaAtual] = useState('LOGIN');
   const [usuario, setUsuario] = useState(null);
   const [mostrarLgpd, setMostrarLgpd] = useState(false);
+  const [avisoSessaoExpirada, setAvisoSessaoExpirada] = useState('');
+  const expiracaoProcessadaRef = useRef(false);
 
   // Valida o aceite da LGPD
   const validarLgpd = async (userObj) => {
@@ -26,35 +35,110 @@ function App() {
     }
   };
 
+  // Encerra a sessão por expiração SEM remover a inscrição de Web Push do dispositivo
+  const handleSessaoExpirada = useCallback(() => {
+    if (expiracaoProcessadaRef.current) return;
+    expiracaoProcessadaRef.current = true;
+
+    limparSessaoLocal();
+    setUsuario(null);
+    setMostrarLgpd(false);
+    setAvisoSessaoExpirada(MENSAGEM_SESSAO_EXPIRADA);
+    setTelaAtual('LOGIN');
+  }, []);
+
   useEffect(() => {
     const usuarioSalvo = localStorage.getItem('usuario');
     const token = localStorage.getItem('token');
-    
-    if (usuarioSalvo && token) {
-      const parsedUser = JSON.parse(usuarioSalvo);
-      setUsuario(parsedUser);
-      
-      if (parsedUser.role === 'VISITANTE') setTelaAtual('DASH_VISITANTE');
-      else if (parsedUser.role === 'TECNICO') setTelaAtual('DASH_TECNICO'); 
-      else if (parsedUser.role === 'ADMIN') setTelaAtual('DASH_ADMIN');             
-      else setTelaAtual('DASH_USER'); 
 
-      validarLgpd(parsedUser);
+    if (usuarioSalvo || token) {
+      if (!usuarioSalvo || !token || tokenJwtExpirado(token)) {
+        limparSessaoLocal();
+        setUsuario(null);
+        setMostrarLgpd(false);
+        setTelaAtual('LOGIN');
+        return;
+      }
+
+      try {
+        const parsedUser = JSON.parse(usuarioSalvo);
+        expiracaoProcessadaRef.current = false;
+        setUsuario(parsedUser);
+
+        if (parsedUser.role === 'VISITANTE') setTelaAtual('DASH_VISITANTE');
+        else if (parsedUser.role === 'TECNICO') setTelaAtual('DASH_TECNICO');
+        else if (parsedUser.role === 'ADMIN') setTelaAtual('DASH_ADMIN');
+        else setTelaAtual('DASH_USER');
+
+        validarLgpd(parsedUser);
+      } catch {
+        limparSessaoLocal();
+        setUsuario(null);
+        setTelaAtual('LOGIN');
+      }
     }
   }, []);
 
+  // Ouve evento global disparado pelo interceptor HTTP 401
+  useEffect(() => {
+    const aoExpirarSessao = () => {
+      handleSessaoExpirada();
+    };
+
+    window.addEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirarSessao);
+    return () => window.removeEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirarSessao);
+  }, [handleSessaoExpirada]);
+
+  // Verificação proativa da validade do JWT a cada 30s e no retorno à aba (visibilitychange)
+  const sessaoAutenticadaAtiva = usuario !== null || telaAtual === 'DASH_VISITANTE';
+
+  useEffect(() => {
+    if (!sessaoAutenticadaAtiva) return undefined;
+
+    const verificarValidadeToken = () => {
+      const tokenAtual = localStorage.getItem('token');
+      if (!tokenAtual || tokenJwtExpirado(tokenAtual)) {
+        handleSessaoExpirada();
+      }
+    };
+
+    const aoMudarVisibilidade = () => {
+      if (document.visibilityState === 'visible') {
+        verificarValidadeToken();
+      }
+    };
+
+    verificarValidadeToken();
+    const temporizador = setInterval(verificarValidadeToken, INTERVALO_VERIFICACAO_JWT_MS);
+    document.addEventListener('visibilitychange', aoMudarVisibilidade);
+
+    return () => {
+      clearInterval(temporizador);
+      document.removeEventListener('visibilitychange', aoMudarVisibilidade);
+    };
+  }, [sessaoAutenticadaAtiva, handleSessaoExpirada]);
+
   const handleLoginSucesso = (user) => {
+    expiracaoProcessadaRef.current = false;
+    setAvisoSessaoExpirada('');
     setUsuario(user);
     validarLgpd(user);
 
     if (user.role === 'TECNICO') setTelaAtual('DASH_TECNICO');
-    else if (user.role === 'ADMIN') setTelaAtual('DASH_ADMIN');               
+    else if (user.role === 'ADMIN') setTelaAtual('DASH_ADMIN');
     else setTelaAtual('DASH_USER');
   };
 
+  const handleEntrarSemConta = () => {
+    expiracaoProcessadaRef.current = false;
+    setAvisoSessaoExpirada('');
+    setTelaAtual('DASH_VISITANTE');
+  };
+
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
+    expiracaoProcessadaRef.current = false;
+    limparSessaoLocal();
+    setAvisoSessaoExpirada('');
     setUsuario(null);
     setMostrarLgpd(false);
     setTelaAtual('LOGIN');
@@ -74,10 +158,15 @@ function App() {
   return (
     <div>
       {telaAtual === 'LOGIN' && (
-        <Login 
+        <Login
           onLoginSucesso={handleLoginSucesso}
-          onIrParaCadastro={() => setTelaAtual('CADASTRO')}
-          onEntrarSemConta={() => setTelaAtual('DASH_VISITANTE')}
+          onIrParaCadastro={() => {
+            setAvisoSessaoExpirada('');
+            setTelaAtual('CADASTRO');
+          }}
+          onEntrarSemConta={handleEntrarSemConta}
+          avisoSessao={avisoSessaoExpirada}
+          onLimparAvisoSessao={() => setAvisoSessaoExpirada('')}
         />
       )}
 

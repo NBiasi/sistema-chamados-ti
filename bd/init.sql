@@ -126,6 +126,18 @@ CREATE TABLE IF NOT EXISTS aceite_termo (
     FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS push_subscription (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    usuario_id BIGINT NOT NULL,
+    endpoint VARCHAR(500) NOT NULL UNIQUE,
+    p256dh VARCHAR(255) NOT NULL,
+    auth VARCHAR(255) NOT NULL,
+    user_agent VARCHAR(255) NULL,
+    ativo BOOLEAN DEFAULT TRUE,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================
 -- ÍNDICES
 -- ============================================
@@ -140,6 +152,7 @@ CREATE INDEX idx_chamado_tecnico ON chamado(tecnico_id);
 CREATE INDEX idx_chamado_local ON chamado(local_id);
 CREATE INDEX idx_chamado_visitor ON chamado(visitor_id);
 CREATE INDEX idx_chamado_data_abertura ON chamado(data_abertura);
+CREATE INDEX idx_push_subscription_usuario ON push_subscription(usuario_id);
 
 -- ============================================
 -- DADOS INICIAIS DE PRODUÇÃO
