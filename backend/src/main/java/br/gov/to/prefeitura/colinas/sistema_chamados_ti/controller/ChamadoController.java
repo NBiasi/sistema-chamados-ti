@@ -44,7 +44,7 @@ public class ChamadoController {
 
     private void notificarNovoChamadoFila(ChamadoResponseDTO chamado) {
         Map<String, Object> payload = notificacaoPushService.montarPayloadOperacionalNovoChamado(chamado);
-        messagingTemplate.convertAndSend("/topic/tecnicos/novos-chamados", payload);
+        messagingTemplate.convertAndSend("/topic/tecnicos/novos-chamados", (Object) payload);
         notificacaoPushService.notificarTecnicosNovoChamado(chamado);
     }
 
