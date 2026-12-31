@@ -4,6 +4,7 @@ import {
   ativarNotificacoesPush,
   desativarNotificacoesPush,
   sincronizarInscricaoPushExistente,
+  lerPreferenciaAlertas,
   destravarAudioAlerta,
   tocarBipeNovoChamado,
 } from '../../services/pushNotifications';
@@ -59,9 +60,9 @@ function DashboardTecnico({ usuario, onLogout }) {
 
   // Notificações Web Push + Alertas em tempo real (EXCLUSIVO para perfil TECNICO)
   const isTecnico = usuario?.role === 'TECNICO';
-  const [alertasAtivos, setAlertasAtivos] = useState(false);
+  const [alertasAtivos, setAlertasAtivos] = useState(() => (isTecnico ? lerPreferenciaAlertas() : false));
   const [carregandoAlertas, setCarregandoAlertas] = useState(false);
-  const alertasAtivosRef = useRef(false);
+  const alertasAtivosRef = useRef(isTecnico ? lerPreferenciaAlertas() : false);
   const chamadosNotificadosRef = useRef(new Set());
 
   useEffect(() => {
@@ -263,17 +264,6 @@ function DashboardTecnico({ usuario, onLogout }) {
     }
   };
 
-  const handleLogoutManual = async () => {
-    if (isTecnico) {
-      try {
-        await desativarNotificacoesPush();
-      } catch {
-        // Silencioso: nunca bloqueia o encerramento voluntário da sessão
-      }
-    }
-    onLogout();
-  };
-
   // ===== AÇÕES =====
   const assumirChamado = async (chamadoId) => {
     if (meuChamadoAtivo) {
@@ -471,7 +461,7 @@ function DashboardTecnico({ usuario, onLogout }) {
           >
             <i className="fa-solid fa-shield-halved" aria-hidden="true"></i> Meus Dados (LGPD)
           </button>
-          <button className="btn-logout" onClick={handleLogoutManual} aria-label="Sair do sistema">
+          <button className="btn-logout" onClick={onLogout} aria-label="Sair do sistema">
             <i className="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sair
           </button>
         </div>
